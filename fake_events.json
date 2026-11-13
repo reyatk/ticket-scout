@@ -1,0 +1,56 @@
+[
+  {
+    "platform": "Ticketmaster",
+    "artist": "Olivia Rodrigo",
+    "city": "Atlanta",
+    "date": "2027-03-14",
+    "min_price": 89,
+    "max_price": 245,
+    "url": "https://example.com/event1"
+  },
+  {
+    "platform": "Ticketmaster",
+    "artist": "Olivia Rodrigo",
+    "city": "Atlanta",
+    "date": "2027-03-15",
+    "min_price": 175,
+    "max_price": 410,
+    "url": "https://example.com/event2"
+  },
+  {
+    "platform": "SeatGeek",
+    "artist": "Olivia Rodrigo",
+    "city": "Nashville",
+    "date": "2027-03-18",
+    "min_price": 72,
+    "max_price": 198,
+    "url": "https://example.com/event3"
+  },
+  {
+    "platform": "SeatGeek",
+    "artist": "Olivia Rodrigo",
+    "city": "Atlanta",
+    "date": "2027-03-14",
+    "min_price": 101,
+    "max_price": 260,
+    "url": "https://example.com/event4"
+  },
+  {
+    "platform": "Ticketmaster",
+    "artist": "SZA",
+    "city": "Atlanta",
+    "date": "2027-04-02",
+    "min_price": 95,
+    "max_price": 320,
+    "url": "https://example.com/event5"
+  },
+  {
+    "platform": "SeatGeek",
+    "artist": "SZA",
+    "city": "Charlotte",
+    "date": "2027-04-05",
+    "min_price": 64,
+    "max_price": 180,
+    "url": "https://example.com/event6"
+  }
+]

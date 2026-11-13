@@ -1,0 +1,6 @@
+ollama
+pandas
+plotly
+python-dotenv
+requests
+streamlit
