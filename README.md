@@ -1,21 +1,23 @@
 # Ticket Scout
 
-An AI agent that finds concerts and compares ticket prices across platforms, plus a visual analytics dashboard the agent drives.
-
-Ask *"when is olivia rodrigo playing in nashville?"* and the agent pulls **real upcoming shows from the SeatGeek API**, including which other platforms (Ticketmaster, StubHub, Vivid Seats) list each show. Ask *"cheapest olivia rodrigo tickets in atlanta under $150"* and it switches to its price tool, ranks shows cheapest first, and points out when the same show is cheaper on another platform. The dashboard updates to match whatever the agent searched.
+Ticket Scout is an AI agent that helps people find concerts and compare ticket prices across platforms. It has 2 tools: one gets real shows from SeatGeek, and one compares ticket prices. The agent reads the question and picks the right tool using the tools' descriptions and its instructions. A key design choice was that the AI handles language while Python handles the math, so prices are never made up.
 
 ![Ticket Scout dashboard](docs/dashboard.png)
 
-> **Data:** show schedules, venues and platform listings are **live** (SeatGeek Platform API). SeatGeek's free API does not return prices, so the price comparison uses **sample prices** (`fake_events.json`) and is labeled that way everywhere. The price data layer is isolated in `tools.py` so a pricing API can replace it without changing the agent or dashboard.
+> **About the data:** the shows are **real** (dates, cities, venues, and which platforms list them come from the SeatGeek API). The **prices are simulated**, because no free API provides real ticket prices. `make_sample_data.py` builds the price data from real shows, and every chart and table labels the prices as simulated.
+
+## Example questions
+
+- *"When is Olivia Rodrigo playing in Brooklyn?"* → `find_live_shows`: real upcoming shows and the platforms that list them
+- *"Cheapest Olivia Rodrigo tickets in Inglewood under $150?"* → `find_tickets`: listings ranked cheapest first, with a savings tip when the same show is cheaper on another platform
 
 ## How it works
 
 ```
 You ──► Agent (local LLM, qwen2.5:7b via Ollama)
-            │  chooses a tool and fills in structured arguments
-            ├──► find_live_shows(artist, city)          ← SeatGeek API (live)
-            │       dates, venues, other platforms listing the show
-            └──► find_tickets(artist, city, max_budget) ← plain Python (sample prices)
+            │  picks a tool and fills in its inputs
+            ├──► find_live_shows(artist, city)          ← SeatGeek API (real shows)
+            └──► find_tickets(artist, city, max_budget) ← plain Python (simulated prices)
                     filter → rank → platform savings
             ▼
         Agent writes the answer from tool results only
@@ -23,22 +25,23 @@ You ──► Agent (local LLM, qwen2.5:7b via Ollama)
         Dashboard updates → live shows table, price charts, metrics
 ```
 
-**Agent loop** (`agent.py`): the model reads the request, emits a tool call, the code runs it and returns the results, and the model writes the final answer. It is capped at 5 steps and reports tool errors back to the model instead of crashing.
+**Agent loop** (`agent.py`): the model reads the question and asks for a tool, the code runs it and sends back the result, and the model writes the final answer. The loop stops after 5 steps, and tool errors go back to the model so it can explain them instead of crashing.
 
 **Visual analytics dashboard** (`dashboard.py`, Streamlit + Plotly):
 - Filters for artist, city, platform and budget, all driving the same views
-- Headline metrics: shows found, shows within budget, cheapest ticket
-- Price-range chart with a budget line, and a same-show cross-platform comparison
-- Automatic savings callouts and a full table view
+- Headline numbers: listings found, listings within budget, cheapest ticket
+- A price-range chart with a budget line, and a same-show comparison across 5 platforms
+- Savings tips and a full table view
 
 ## Design decisions
 
-- **The LLM handles language, code handles math.** The model interprets requests and explains results. Filtering, sorting and savings are deterministic Python, so prices are never miscalculated or invented.
-- **A human makes the purchase.** The agent only returns links. Automating ticket queues or purchases can violate the U.S. BOTS Act and platform terms, so the project deliberately stops at recommendations.
-- **Multiple tools, agent decides.** "When/where" questions go to live data; "how much" questions go to the price tool. The system prompt forces the agent to label sample prices.
+- **The AI handles language, Python handles the math.** The model understands the question and explains results. Filtering, sorting and savings are plain Python, so prices are never miscalculated or invented.
+- **The agent picks between tools.** "When/where" questions go to real show data; "how much" questions go to the price tool. Tool descriptions and the system prompt decide which.
+- **Honest data labels.** Simulated prices are labeled in every chart title, so a screenshot can't be mistaken for real prices.
+- **A human makes the purchase.** The agent only returns links. Automating ticket queues or purchases can violate the U.S. BOTS Act and platform terms, so the project stops at recommendations.
 - **Secrets stay out of code.** The SeatGeek Client ID lives in a git-ignored `.env` file.
-- **Local model.** Runs on Ollama: no LLM API cost, and prompts never leave the machine.
-- **Colorblind-safe, consistent colors.** Each platform keeps one fixed color across every chart and filter state.
+- **Local model.** Runs on Ollama: no AI API cost, and questions never leave the machine.
+- **Colorblind-safe, fixed colors.** Each platform keeps one color across every chart and filter.
 
 ## Run it
 
@@ -51,6 +54,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
+python make_sample_data.py             # build price data from real shows
 python -m streamlit run dashboard.py   # dashboard + agent
 python agent.py                        # agent in the terminal
 ```
@@ -60,15 +64,15 @@ python agent.py                        # agent in the terminal
 | File | Purpose |
 |---|---|
 | `agent.py` | Agent loop, system prompt, tool definitions |
-| `live_shows.py` | SeatGeek API client (live shows) |
-| `tools.py` | Price search, ranking, savings analysis (sample prices) |
+| `live_shows.py` | SeatGeek API client (real shows) |
+| `make_sample_data.py` | Builds `fake_events.json`: real shows with simulated prices |
+| `tools.py` | Price search, ranking, savings analysis |
 | `charts.py` | Plotly chart builders |
 | `dashboard.py` | Streamlit visual analytics dashboard |
-| `fake_events.json` | Sample price listings |
 
 ## Roadmap
 
-- [x] Live show data from the SeatGeek API
-- [ ] Live prices (Ticketmaster Discovery API, pending developer approval)
+- [x] Real show data from the SeatGeek API
+- [ ] Tool-choice test: measure how often the agent picks the right tool
+- [ ] Real prices (Ticketmaster Discovery API, pending developer approval)
 - [ ] Multi-agent version: one agent per platform plus a coordinator that merges results
-- [ ] Automated tests for the search and savings logic
