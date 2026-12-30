@@ -70,9 +70,3 @@ python agent.py                        # agent in the terminal
 | `charts.py` | Plotly chart builders |
 | `dashboard.py` | Streamlit visual analytics dashboard |
 
-## Roadmap
-
-- [x] Real show data from the SeatGeek API
-- [ ] Tool-choice test: measure how often the agent picks the right tool
-- [ ] Real prices (Ticketmaster Discovery API, pending developer approval)
-- [ ] Multi-agent version: one agent per platform plus a coordinator that merges results
