@@ -138,7 +138,7 @@ if live:
         )
     st.divider()
 
-st.subheader("Price analysis (sample prices)")
+st.subheader("Price analysis (simulated prices)")
 
 # ---------------------------------------------------------------------------
 # Filters (one place, used by every view below)
@@ -183,7 +183,7 @@ affordable = [e for e in events if e["min_price"] <= budget]
 # Headline numbers
 # ---------------------------------------------------------------------------
 col1, col2, col3 = st.columns(3)
-col1.metric("Shows found", len(events))
+col1.metric("Listings found", len(events))
 col2.metric("Within your budget", f"{len(affordable)} of {len(events)}")
 best = events[0]
 col3.metric("Cheapest ticket", f"${best['min_price']}",
@@ -203,7 +203,7 @@ st.plotly_chart(price_range_figure(events, max_budget=budget,
 savings = find_platform_savings(events)
 st.plotly_chart(platform_comparison_figure(events), width="stretch", theme=None)
 if savings:
-    for s in savings:
+    for s in savings[:3]:  # top 3 biggest savings
         st.info(f"**{s['show']}**: {s['cheapest_platform']} starts at ${s['cheapest_price']}, "
                 f"${s['savings']} less than {s['priciest_platform']}.")
 else:
